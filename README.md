@@ -157,6 +157,20 @@ npm run dev            # starts on port 3000
 
 Open `http://localhost:3000`
 
+### Real-path smoke test
+
+The default `npm test` suite in `api/` uses mocks. To run the opt-in real proof generation and Stellar testnet attestation test, provide a funded testnet verifier key and the built circuit artifacts:
+
+```bash
+cd api
+PROVEIL_RUN_REAL_E2E=1 \
+CONTRACT_ID=... \
+VERIFIER_SECRET_KEY=... \
+npm run test:e2e
+```
+
+The smoke test starts the API on `http://127.0.0.1:3001` if it is not already running (or calls an existing server at `PROVEIL_API_URL`), uses the `circuits/build/age_over_18/` WASM, zkey, and verification key files, sends a proof through `POST /api/prove`, verifies the attestation through `GET /api/verify/:wallet/age_over_18`, and checks the transaction on the configured Stellar RPC. It also confirms that an underage input does not create an attestation. `STELLAR_RPC_URL` defaults to the testnet RPC, and Node.js 22+ is required for the current Stellar SDK dependency. Do not commit the verifier secret key.
+
 ---
 
 ## API Endpoints
