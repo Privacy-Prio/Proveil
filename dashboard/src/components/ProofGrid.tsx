@@ -16,7 +16,7 @@ export default function ProofGrid() {
         <motion.div initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="coord-label">02 / Proof library</p>
-            <h2 className="mt-5 max-w-xl text-[clamp(2.3rem,5vw,4rem)] font-semibold leading-[1.02] text-spectral">Select a claim. Keep the evidence private.</h2>
+            <h2 className="mt-5 max-w-xl text-[clamp(2.3rem,5vw,4rem)] font-semibold leading-[1.02] text-spectral">Select a claim. Keep the evidence off-chain.</h2>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-zinc-500">Six Circom circuits for common compliance requirements. Each card exposes the claim, not the data behind it.</p>
         </motion.div>

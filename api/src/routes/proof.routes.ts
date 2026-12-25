@@ -23,7 +23,7 @@ router.post(
       // Build circuit-specific inputs
       const proofInput = buildCircuitInputs(proofType as ProofType, data);
 
-      // Generate and verify proof locally
+      // Generate and verify proof in the API proof service
       const proofResult = await generateAndVerifyProof(proofInput);
 
       if (!proofResult.success) {
