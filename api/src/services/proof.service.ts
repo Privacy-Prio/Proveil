@@ -54,7 +54,7 @@ export async function generateAndVerifyProof(
       zkeyPath,
     );
 
-    // Verify proof locally
+    // Verify proof in the API proof service
     const vkey = JSON.parse(fs.readFileSync(vkeyPath, "utf-8"));
     const isValid = await snarkjs.groth16.verify(vkey, publicSignals, proof);
 

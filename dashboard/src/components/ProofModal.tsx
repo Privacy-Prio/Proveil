@@ -122,7 +122,7 @@ export default function ProofModal({ card, onClose }: ProofModalProps) {
                    if (!fields.length) return null;
                    return (
                      <div key={visibility} className="space-y-4">
-                       <div className="my-5 flex items-center gap-3"><span className="h-px flex-1 bg-ink-700" /><span className="font-mono text-[9px] uppercase tracking-[.16em] text-zinc-600">{visibility} inputs</span><span className="h-px flex-1 bg-ink-700" /></div>
+                       <div className="my-5 flex items-center gap-3"><span className="h-px flex-1 bg-ink-700" /><span className="font-mono text-[9px] uppercase tracking-[.16em] text-zinc-600">{visibility === 'private' ? 'private inputs · sent to proof service' : 'public inputs · included in signals'}</span><span className="h-px flex-1 bg-ink-700" /></div>
                        {visibility === 'public' && <p className="text-[11px] leading-relaxed text-amber-300/80">Testnet demo: public policy parameters are editable here. Production integrations should supply them from a trusted verifier.</p>}
                        {fields.map(field => (
                          <div key={field.key}>
@@ -134,7 +134,7 @@ export default function ProofModal({ card, onClose }: ProofModalProps) {
                      </div>
                    );
                  })}
-                 <div className="flex gap-3 rounded-xl border border-patina-500/20 bg-patina-500/10 p-3.5"><Shield className="mt-0.5 h-4 w-4 shrink-0 text-patina-300" /><p className="text-[11px] leading-relaxed text-zinc-400">Private evidence is sent to the proof service for computation. Public parameters become part of the proof signals and attestation context.</p></div>
+                 <div className="flex gap-3 rounded-xl border border-patina-500/20 bg-patina-500/10 p-3.5"><Shield className="mt-0.5 h-4 w-4 shrink-0 text-patina-300" /><p className="text-[11px] leading-relaxed text-zinc-400">Private evidence is sent over the network to the ProVeil proof service for computation. It is not included in public signals or the Stellar attestation, but the service operator is trusted for confidentiality.</p></div>
                  <div className="pt-2">
                    {!isFormValid && <p className="mb-3 text-[11px] text-amber-300/80">{!walletIsValid ? 'A valid Stellar wallet is required.' : `Complete ${missingFields.map(field => field.label).join(', ')}.`}</p>}
                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><span className="font-mono text-[9px] uppercase tracking-[.14em] text-zinc-600">Estimated 15–30 seconds</span><button type="button" onClick={submit} disabled={!isFormValid} className="btn btn-primary px-5 py-3">Generate proof</button></div>

@@ -168,6 +168,12 @@ describe("API Route Integration Tests", () => {
         txHash: "0xabc123hash",
         message: "Proof verified and attested on Stellar testnet",
       });
+      expect(stellarService.attestProofOnChain).toHaveBeenCalledWith(
+        validWallet,
+        "age_over_18",
+        ["1"],
+      );
+      expect(JSON.stringify(res.body)).not.toContain("20000101");
     });
   });
 

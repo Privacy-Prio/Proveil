@@ -4,8 +4,8 @@ import { motion } from 'framer-motion';
 import { Check, Cpu, Globe, Lock } from 'lucide-react';
 
 const STEPS = [
-  { number: '01', icon: Lock, title: 'Private evidence', description: 'Sensitive values are sent to the proof service, but excluded from public signals and the Stellar attestation.' },
-  { number: '02', icon: Cpu, title: 'Circuit execution', description: 'A Groth16 circuit evaluates the claim against the selected compliance requirement.' },
+  { number: '01', icon: Lock, title: 'Private evidence', description: 'Sensitive values are sent over the network to the proof service, which is trusted for confidentiality. They are excluded from public signals and the Stellar attestation.' },
+  { number: '02', icon: Cpu, title: 'Circuit execution', description: 'The proof service runs a Groth16 circuit to evaluate the claim against the selected compliance requirement.' },
   { number: '03', icon: Check, title: 'Proof verification', description: 'The proof and its compliance output are checked before any blockchain interaction. Invalid claims do not proceed.' },
   { number: '04', icon: Globe, title: 'Stellar attestation', description: 'A verified result is recorded through Soroban with a 30-day validity window.' },
 ];

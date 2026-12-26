@@ -32,7 +32,7 @@ export default function HeroSection() {
             transition={{ duration: .6, delay: .12 }}
             className="mt-8 max-w-lg text-[15px] leading-relaxed text-zinc-400 sm:text-base"
           >
-            Generate cryptographic compliance attestations without publishing the personal data behind them. ProVeil binds zero-knowledge proofs to Stellar wallets through Soroban.
+            Generate cryptographic compliance attestations without publishing the personal data behind them on-chain. Private inputs are processed by the trusted proof service; ProVeil binds zero-knowledge proofs to Stellar wallets through Soroban.
           </motion.p>
 
           <motion.div

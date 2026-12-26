@@ -2,7 +2,7 @@
 
 > Privacy-preserving KYC compliance using zero-knowledge proofs on Stellar
 
-ProVeil lets users prove compliance statements — age, accredited investor status, credit score, jurisdiction, source of funds, sanctions clearance — without revealing the underlying private data. Proofs are generated using Groth16 circuits and attested immutably on Stellar testnet via a Soroban smart contract.
+ProVeil lets users prove compliance statements — age, accredited investor status, credit score, jurisdiction, source of funds, sanctions clearance — without publishing the underlying private data on-chain. Proofs are generated using Groth16 circuits and attested on Stellar testnet via a Soroban smart contract. The current deployment processes private inputs in the trusted proof service; see [Privacy model and trust boundaries](#privacy-model-and-trust-boundaries).
 
 **Live contract:** `CDA7HN45XE3EDAJJZQ4HBYM5E6G6SYIJZJIRPKQSMBLTDQAAXNEK76VQ`
 **Network:** Stellar Testnet
@@ -13,12 +13,12 @@ ProVeil lets users prove compliance statements — age, accredited investor stat
 ## How It Works
 
 1. User enters private data in the browser (birthdate, net worth, credit score, etc.)
-2. A Groth16 ZK circuit generates a cryptographic proof locally
-3. The proof is verified off-chain using snarkjs
-4. The verified result is attested on-chain via the Soroban verifier contract
+2. The dashboard sends the proof request, including private inputs, to the Express proof service
+3. The proof service runs the Groth16 circuit and verifies the resulting proof with snarkjs
+4. The trusted verifier attests the verified result and public signals on-chain via the Soroban contract
 5. Anyone can query the contract to check if a wallet holds a valid attestation
 
-Private data never leaves the user's machine. Only the proof and public signals are transmitted.
+The current deployment uses server-side proving: private inputs transit over the network to the proof service and are processed there. They are not written to the contract or included in public signals, but the proof-service operator is trusted for confidentiality. Browser-side proving is not implemented yet; see issue #3.
 
 ---
 
@@ -38,17 +38,17 @@ Private data never leaves the user's machine. Only the proof and public signals 
 ## Architecture
 
 ```
-┌─────────────────┐     ┌──────────────────┐     ┌─────────────────────┐
-│   Next.js UI    │────▶│  Express API     │────▶│  Stellar Testnet    │
-│  (Port 3000)    │     │  (Port 3001)     │     │  Soroban Contract   │
-└─────────────────┘     └──────────────────┘     └─────────────────────┘
-         │                       │
-         │                       ▼
-         │              ┌──────────────────┐
-         │              │  Circom Circuits  │
-         │              │  SnarkJS Groth16  │
-         └─────────────▶│  6 ZK Circuits   │
-                        └──────────────────┘
+┌─────────────────┐   private inputs   ┌──────────────────┐   public signals   ┌─────────────────────┐
+│   Next.js UI    │───────────────────▶│  Express API     │───────────────────▶│  Stellar Testnet    │
+│  (Port 3000)    │                    │  proof service   │                    │  Soroban Contract   │
+└─────────────────┘                    └────────┬─────────┘                    └─────────────────────┘
+                                                │
+                                                ▼
+                                       ┌──────────────────┐
+                                       │  Circom Circuits │
+                                       │  SnarkJS Groth16 │
+                                       │  6 ZK Circuits   │
+                                       └──────────────────┘
 ```
 
 ### Stack
@@ -109,6 +109,20 @@ is_verified(wallet, proof_type) -> bool
 // Get full attestation record
 get_record(wallet, proof_type) -> Option
 ```
+
+---
+
+## Privacy model and trust boundaries
+
+The current deployment is **not local-only proving**:
+
+- Private inputs are entered in the browser and sent over the network to the Express proof service.
+- The proof service runs witness generation and Groth16 proof generation/verification in the API process.
+- Private inputs are excluded from public signals and are not written to the Soroban contract, but the proof-service operator can observe them while processing the request.
+- The on-chain attestation trusts the configured verifier key and stores the result plus a SHA-256 commitment to public signals; it does not verify Groth16 inside the contract.
+- Browser-side proving, where private inputs would remain on the user's device, is tracked separately in issue #3.
+
+Do not enter real sensitive data into a proof-service deployment you do not trust. When browser-side proving is implemented, add a test asserting that private fields are absent from network payloads.
 
 ---
 
