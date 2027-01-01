@@ -2,6 +2,7 @@ import {
   attestProofOnChain,
   checkVerificationOnChain,
 } from "../src/services/stellar.service";
+import { config } from "../src/config";
 import * as StellarSdk from "@stellar/stellar-sdk";
 
 // Mock config
@@ -38,6 +39,10 @@ jest.mock("@stellar/stellar-sdk", () => {
   };
 
   return {
+    Account: jest.fn((accountId: string, sequence: string) => ({
+      accountId: () => accountId,
+      sequenceNumber: () => sequence,
+    })),
     rpc: {
       Server: jest.fn(() => mockServer),
       Api: {
@@ -142,6 +147,20 @@ describe("stellar service unit tests", () => {
       expect(res.success).toBe(false);
       expect(res.error).toBe("transaction failed on Stellar testnet");
     });
+    test("returns error if verifierSecretKey is not configured", async () => {
+      const originalSecret = config.stellar.verifierSecretKey;
+      config.stellar.verifierSecretKey = "";
+      try {
+        const res = await attestProofOnChain(validWallet, "age_over_18", ["1"]);
+        expect(res.success).toBe(false);
+        expect(res.error).toBe(
+          "VERIFIER_SECRET_KEY is required for on-chain attestation",
+        );
+        expect(StellarSdk.Keypair.fromSecret).not.toHaveBeenCalled();
+      } finally {
+        config.stellar.verifierSecretKey = originalSecret;
+      }
+    });
   });
 
   describe("checkVerificationOnChain", () => {
@@ -156,7 +175,9 @@ describe("stellar service unit tests", () => {
       );
     });
 
-    test("returns true if verified", async () => {
+    test("returns true if verified without requiring verifierSecretKey", async () => {
+      const originalSecret = config.stellar.verifierSecretKey;
+      config.stellar.verifierSecretKey = "";
       mockServer.simulateTransaction.mockResolvedValue({
         isSuccess: true,
         result: {
@@ -164,8 +185,18 @@ describe("stellar service unit tests", () => {
         },
       });
 
-      const res = await checkVerificationOnChain(validWallet, "age_over_18");
-      expect(res).toBe(true);
+      try {
+        const res = await checkVerificationOnChain(validWallet, "age_over_18");
+        expect(res).toBe(true);
+        expect(StellarSdk.Keypair.fromSecret).not.toHaveBeenCalled();
+        expect(mockServer.getAccount).not.toHaveBeenCalled();
+        expect(StellarSdk.Account).toHaveBeenCalledWith(
+          "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+          "0",
+        );
+      } finally {
+        config.stellar.verifierSecretKey = originalSecret;
+      }
     });
   });
 });
