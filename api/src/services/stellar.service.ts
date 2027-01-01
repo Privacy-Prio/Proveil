@@ -1,4 +1,5 @@
 import {
+  Account,
   Contract,
   Keypair,
   Networks,
@@ -11,6 +12,9 @@ import {
   scValToNative,
 } from "@stellar/stellar-sdk";
 import { config } from "../config";
+
+const READ_ONLY_SIMULATION_ACCOUNT =
+  "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 
 const server = new rpc.Server(config.stellar.rpcUrl);
 const contract = new Contract(config.stellar.contractId);
@@ -28,6 +32,13 @@ export async function attestProofOnChain(
   publicSignals: string[],
 ): Promise<AttestResult> {
   try {
+    if (!config.stellar.verifierSecretKey) {
+      return {
+        success: false,
+        error: "VERIFIER_SECRET_KEY is required for on-chain attestation",
+      };
+    }
+
     const verifierKeypair = Keypair.fromSecret(config.stellar.verifierSecretKey);
     const verifierAccount = await server.getAccount(verifierKeypair.publicKey());
 
@@ -102,14 +113,9 @@ export async function checkVerificationOnChain(
   walletAddress: string,
   proofType: string,
 ): Promise<boolean> {
-  const verifierKeypair = Keypair.fromSecret(
-    config.stellar.verifierSecretKey,
-  );
-  const verifierAccount = await server.getAccount(
-    verifierKeypair.publicKey(),
-  );
+  const sourceAccount = new Account(READ_ONLY_SIMULATION_ACCOUNT, "0");
 
-  const tx = new TransactionBuilder(verifierAccount, {
+  const tx = new TransactionBuilder(sourceAccount, {
     fee: BASE_FEE,
     networkPassphrase: Networks.TESTNET,
   })
@@ -127,7 +133,9 @@ export async function checkVerificationOnChain(
   if (rpc.Api.isSimulationSuccess(result)) {
     return scValToNative(result.result!.retval) as boolean;
   }
-  throw new Error(
-    "RPC simulation failed: " + (result as any).error || "Unknown RPC error"
-  );
+  const errorDetail =
+    "error" in result && typeof result.error === "string"
+      ? result.error
+      : "Unknown RPC error";
+  throw new Error(`RPC simulation failed: ${errorDetail}`);
 }
